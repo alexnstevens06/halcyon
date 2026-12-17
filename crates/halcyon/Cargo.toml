@@ -1,0 +1,38 @@
+[package]
+name = "halcyon"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+description = "A native YouTube Music client."
+
+[lints]
+workspace = true
+
+[dependencies]
+directories = "6.0.0"
+env_logger = "0.11.13"
+gpui = "0.3"
+gpui_platform = { version = "0.3", features = ["wayland", "x11"] }
+log = "0.4.35"
+mpris-server = "0.11"
+open = "5.4.5"
+reqwest = { version = "0.13.5", features = ["json"] }
+rodio = "0.23"
+thiserror = "2"
+tokio = { version = "1.54.2", features = ["rt-multi-thread", "macros", "sync", "time", "io-util"] }
+ytm = { version = "0.1.0", path = "../ytm" }
+
+[package.metadata.deb]
+maintainer = "alexnstevens06 <alexnstevens06@users.noreply.github.com>"
+copyright = "2026, alexnstevens06"
+depends = "$auto"
+section = "sound"
+priority = "optional"
+assets = [
+    ["target/release/halcyon", "usr/bin/", "755"],
+    ["../../packaging/halcyon.desktop", "usr/share/applications/halcyon.desktop", "644"],
+    ["assets/halcyon.png", "usr/share/icons/hicolor/256x256/apps/halcyon.png", "644"],
+    ["../../LICENSE", "usr/share/doc/halcyon/copyright", "644"],
+]

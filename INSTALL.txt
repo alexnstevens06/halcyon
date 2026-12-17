@@ -1,0 +1,60 @@
+Halcyon runtime install
+Ubuntu 24.04, amd64
+
+These are packages the release binary needs at run time. They are not the
+-dev packages used to compile it. `apt-get` will pull their dependencies
+(for example libc6, libexpat1, and the Xau/Xdmcp libraries).
+
+    sudo apt-get update
+    sudo apt-get install -y \
+      ca-certificates \
+      libasound2t64 \
+      libdbus-1-3 \
+      libfontconfig1 \
+      libfreetype6 \
+      libgcc-s1 \
+      libssl3t64 \
+      libvulkan1 \
+      libwayland-client0 \
+      libwayland-egl1 \
+      libxcb1 \
+      libxcb-xkb1 \
+      libxkbcommon0 \
+      libxkbcommon-x11-0 \
+      pulseaudio
+
+`pulseaudio` can be replaced by `pipewire-pulse` when that is already the
+session sound server. `--probe` does not need a sound server or a display.
+`--play` does need one. The window needs a Vulkan loader (`libvulkan1`) and
+either X11 or Wayland.
+
+Ubuntu 24.04's apt `yt-dlp` is from 2024 and often cannot decipher current
+player URLs. Install the current standalone binary from GitHub instead. It
+lands ahead of `/usr/bin/yt-dlp` on the default PATH:
+
+    curl -fsSL -o /tmp/yt-dlp \
+      https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp
+    sudo install -m 0755 /tmp/yt-dlp /usr/local/bin/yt-dlp
+    yt-dlp --version
+
+Install the package, from the directory that contains the .deb:
+
+    sudo apt-get install ./halcyon_0.1.0-1_amd64.deb
+
+Headless checks (no window):
+
+    halcyon --search "miles davis"
+    halcyon --probe dQw4w9WgXcQ
+    halcyon --play dQw4w9WgXcQ
+
+`--probe ID` resolves a stream URL, decodes about three seconds, and prints
+one line: probe, video id, title, artist, which resolver succeeded
+(innertube:ios_producer, rusty_ytdl, or yt-dlp), resolve_ms, first_audio_ms,
+peak sample, and sample count. first_audio_ms is the time from a resolved
+URL to the first decoded sample. It does not open an audio device.
+Exit status is non-zero when decode fails or the peak stays silent.
+
+A cookie saved from the window is reused. `HALCYON_COOKIE` overrides it
+with a Cookie header or a path to a Netscape cookie file. That cookie is
+sent on the player request, the media download, and `yt-dlp --cookies`.
+OAuth sign-in does not produce a cookie.
